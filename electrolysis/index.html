@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Electrolysis Virtual Lab</title>
+    <style>
+
+    :root {
+      --ink:#263746; --paper:#f5faff; --paper2:#eaf4fc; --line:#c4dced;
+      --accent:#477da8; --accent3:#6b9bc2; --good:#39765a; --warn:#926b35;
+      --glass:rgba(224,247,250,.4); --wire:#31536c;
+    }
+    *,*::before,*::after { box-sizing:border-box; }
+    body {
+      margin:0; padding:16px; min-height:100vh; display:block;
+      font-family:Arial,Helvetica,sans-serif; background:var(--paper); color:var(--ink);
+    }
+    #app-container {
+      width:min(1500px,100%); margin:0 auto; padding:16px;
+      background:transparent; border:0; border-radius:0; box-shadow:none;
+    }
+    h1 {
+      font-size:clamp(24px,3vw,38px); text-align:left; font-weight:700;
+      letter-spacing:-.02em; color:var(--ink); line-height:1.05; margin:0;
+    }
+    .app-header {
+      border-bottom:2.5px solid #9dbed8; padding:0 0 12px; margin-bottom:16px;
+      display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+    }
+    .sub { color:#527fa4; font-size:11px; letter-spacing:.08em; margin-top:6px; }
+    .intro-banner {
+      display:flex; align-items:flex-start; gap:12px; padding:14px 18px;
+      background:#dcecf8; color:#263f52; border:1px solid var(--line);
+      border-radius:12px; margin-bottom:16px; font-size:13px; line-height:1.55;
+    }
+    .intro-icon { font-size:25px; }
+    .intro-steps { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .intro-steps span {
+      background:#f7fbff; border:1.3px solid var(--line); border-radius:7px;
+      padding:4px 10px; font-size:11px;
+    }
+    .workspace {
+      display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:16px; align-items:start;
+    }
+    .lab-main { min-width:0; }
+    .controls {
+      display:grid; grid-template-columns:1fr 1.5fr 1fr; gap:12px;
+      background:var(--paper2); border:1.5px solid var(--line); border-radius:14px;
+      padding:14px; margin-bottom:14px;
+    }
+    .controls > div { min-width:0; }
+    label {
+      display:block; color:#527fa4; font-size:10px; letter-spacing:.06em;
+      font-weight:700; margin-bottom:6px;
+    }
+    select {
+      width:100%; padding:9px 10px; border:1.5px solid var(--line);
+      background:#f7fbff; border-radius:8px; color:var(--ink); font:12px Arial,Helvetica,sans-serif;
+      margin-top:0; outline:none;
+    }
+    select:focus { border-color:#6f9fc5; box-shadow:0 0 0 2px #dcecf8; }
+    .setup-visual {
+      background:#fff; border:1.5px solid var(--line); border-radius:12px;
+      display:flex; justify-content:center; padding:12px; margin-bottom:14px;
+    }
+    .setup-visual svg { max-width:100%; height:auto; }
+    .beaker { fill:rgba(224,247,250,.4); stroke:#8da9bd; stroke-width:2; }
+    .wire { fill:none; stroke:#31536c; stroke-width:2.5; }
+    @keyframes rise {
+      0% { transform:translateY(0); opacity:1; }
+      100% { transform:translateY(-70px); opacity:0; }
+    }
+    .bubble {
+      fill:rgba(255,255,255,.75); stroke:rgba(71,125,168,.18);
+      animation:rise 1.8s infinite linear;
+    }
+    .results { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .card {
+      padding:15px; border-radius:12px; background:#eaf4fc;
+      border:1.5px solid var(--line); border-top:3px solid #6f9fc5;
+    }
+    .card h3 {
+      margin:0 0 13px; font-size:13px; color:#315f83; text-decoration:none;
+      letter-spacing:.02em;
+    }
+    .result-item { margin-bottom:11px; font-size:12.5px; line-height:1.45; }
+    .result-label {
+      font-size:10px; color:#527fa4; text-transform:uppercase; letter-spacing:.05em;
+      font-weight:700; display:block; margin-bottom:3px;
+    }
+    .equation {
+      font-family:Arial,Helvetica,sans-serif; background:#f7fbff; padding:9px;
+      border:1px solid var(--line); border-radius:8px; display:block; margin-top:4px;
+      font-size:12px; font-weight:600; line-height:1.5; overflow-wrap:anywhere;
+    }
+    .invalid-flash { border:2px solid #c87987 !important; }
+    .bubble { fill:rgba(255,255,255,.75); stroke:rgba(71,125,168,.18); }
+    /* Ion ranking sidebar */
+    .ranking-sidebar {
+      position:sticky; top:12px; background:var(--paper2); border:1.5px solid var(--line);
+      border-radius:14px; padding:15px; min-width:0;
+    }
+    .ranking-sidebar h2 { font-size:16px; margin:0 0 5px; color:var(--ink); }
+    .rank-intro { font-size:11.5px; line-height:1.5; color:#526b7d; margin-bottom:12px; }
+    .rank-section {
+      background:#f7fbff; border:1px solid var(--line); border-radius:10px;
+      padding:10px; margin-top:10px;
+    }
+    .rank-section h3 {
+      margin:0 0 8px; color:#315f83; font-size:12px; letter-spacing:.04em;
+    }
+    .ion-bank { display:flex; flex-wrap:wrap; gap:6px; min-height:34px; }
+    .ion-chip {
+      display:inline-flex; align-items:center; justify-content:center; min-width:48px;
+      padding:7px 10px; border:1.5px solid #a9c9e0; border-radius:8px;
+      background:#eaf4fc; color:#254a67; font-size:13px; font-weight:700;
+      cursor:grab; user-select:none; touch-action:none;
+    }
+    .ion-chip:active { cursor:grabbing; }
+    .ion-chip.dragging { opacity:.4; }
+    .rank-list { display:grid; gap:6px; }
+    .rank-slot {
+      display:grid; grid-template-columns:28px minmax(0,1fr); align-items:center; gap:7px;
+      min-height:43px; padding:5px 7px; border:1.5px dashed #a9c9e0;
+      border-radius:8px; background:#fff; transition:background .15s,border-color .15s;
+    }
+    .rank-slot.over { background:#e2f0fa; border-color:#477da8; border-style:solid; }
+    .rank-num {
+      width:25px; height:25px; display:grid; place-items:center; border-radius:50%;
+      background:#dcecf8; color:#315f83; font-size:11px; font-weight:700;
+    }
+    .rank-drop-group { display:flex; gap:6px; min-width:0; }
+    .rank-drop { display:flex; flex:1 1 0; flex-wrap:wrap; gap:5px; min-width:0; min-height:27px; align-items:center; justify-content:center; border:1px dashed #d3e2ed; border-radius:6px; padding:2px; }
+    .rank-placeholder { color:#91a5b4; font-size:10.5px; }
+    .rank-slot .ion-chip { padding:5px 8px; min-width:42px; font-size:12px; }
+    .rank-actions { display:flex; gap:7px; margin-top:12px; }
+    .rank-btn {
+      flex:1; border:1.5px solid #9dbed8; border-radius:8px; padding:8px 7px;
+      background:#f7fbff; color:#315f83; font:700 10px Arial,Helvetica,sans-serif;
+      cursor:pointer;
+    }
+    .rank-btn.primary { background:#477da8; border-color:#477da8; color:#fff; }
+    .rank-btn:hover { filter:brightness(.97); }
+    .rank-feedback {
+      display:none; margin-top:10px; border-radius:8px; padding:9px;
+      font-size:11px; line-height:1.5;
+    }
+    .rank-feedback.show { display:block; }
+    .rank-feedback.good { background:#e7f3ec; border-left:3px solid #39765a; color:#28583f; }
+    .rank-feedback.try { background:#fbf2e5; border-left:3px solid #c49a5a; color:#765526; }
+    .rank-note { color:#71899a; font-size:10px; line-height:1.45; margin-top:8px; }
+    @media(max-width:1050px) {
+      .workspace { grid-template-columns:minmax(0,1fr) 285px; }
+    }
+    @media(max-width:820px) {
+      #app-container { padding:4px; }
+      .workspace { grid-template-columns:1fr; }
+      .ranking-sidebar { position:static; }
+    }
+    .mobile-rank-help { display:none; color:#527fa4; font-size:12px; line-height:1.45; margin:0 0 8px; }
+    @media(max-width:560px) {
+      body { padding:7px; }
+      #app-container { padding:3px; }
+      h1 { font-size:25px; line-height:1.15; }
+      .app-header { align-items:flex-start; margin-bottom:12px; }
+      .sub { font-size:10px; line-height:1.4; }
+      .intro-banner { padding:11px; gap:8px; font-size:12px; margin-bottom:12px; }
+      .intro-icon { font-size:21px; }
+      .intro-steps { gap:5px; }
+      .intro-steps span { font-size:10px; padding:5px 7px; }
+      .workspace { grid-template-columns:minmax(0,1fr); gap:12px; }
+      .controls { grid-template-columns:minmax(0,1fr); gap:9px; padding:11px; margin-bottom:10px; }
+      label { font-size:11px; margin-bottom:5px; }
+      select { min-height:44px; padding:10px 12px; font-size:15px; }
+      .setup-visual { padding:5px; margin-bottom:10px; overflow:hidden; }
+      .setup-visual svg { display:block; width:100%; height:auto; }
+      .results { grid-template-columns:minmax(0,1fr); gap:9px; }
+      .card { padding:12px; }
+      .card h3 { font-size:14px; margin-bottom:10px; }
+      .result-item { font-size:13px; }
+      .equation { font-size:13px; }
+      .ranking-sidebar { padding:12px; border-radius:12px; }
+      .ranking-sidebar h2 { font-size:18px; }
+      .rank-intro { font-size:13px; margin-bottom:10px; }
+      .rank-section { padding:9px; margin-top:9px; }
+      .rank-section h3 { font-size:13px; line-height:1.35; }
+      .ion-bank { gap:7px; min-height:42px; }
+      .ion-chip { min-height:42px; min-width:54px; padding:8px 11px; font-size:15px; touch-action:manipulation; cursor:pointer; }
+      .rank-list { gap:8px; }
+      .rank-slot { grid-template-columns:30px minmax(0,1fr); gap:6px; min-height:54px; padding:5px; }
+      .rank-num { width:28px; height:28px; font-size:12px; }
+      .rank-drop-group { gap:5px; }
+      .rank-drop { min-height:42px; padding:3px; }
+      .rank-placeholder { font-size:10px; text-align:center; }
+      .rank-slot .ion-chip { min-width:0; min-height:36px; padding:6px 7px; font-size:13px; }
+      .rank-actions { gap:8px; }
+      .rank-btn { min-height:44px; font-size:13px; }
+      .rank-feedback { font-size:13px; }
+      .rank-note { font-size:11px; line-height:1.5; }
+      .ion-chip.selected { outline:3px solid #477da8; background:#d5e9f8; box-shadow:0 0 0 3px #d5e9f855; }
+      .mobile-rank-help { display:block; }
+    }
+
+</style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="app-header">
+      <div><h1>Electrolysis Virtual Lab</h1><div class="sub">Investigating the preferential discharge of ions</div></div>
+    </div>
+    <div class="intro-banner">
+      <div class="intro-icon">⚡</div>
+      <div>
+        <b>Explore electrolysis and test your understanding of selective discharge.</b>
+        Choose the electrodes and electrolyte to observe the products, observations and half-equations.
+        Then complete the ion-ranking activity: rank each set from hardest to easiest to discharge.
+        <div class="intro-steps"><span>1&nbsp; Choose the setup</span><span>2&nbsp; Observe the products</span><span>3&nbsp; Rank the ions</span></div>
+      </div>
+    </div>
+    <div class="workspace">
+      <main class="lab-main">
+    <div class="controls">
+        <div>
+            <label>Anode (+) Material</label>
+            <select id="anMat" disabled>
+                <option value="graphite" selected>Graphite</option>
+                <option value="platinum">Platinum</option>
+                <option value="copper">Copper</option>
+                <option value="zinc">Zinc</option>
+                <option value="silver">Silver</option>
+            </select>
+        </div>
+        <div>
+            <label>Electrolyte</label>
+            <select id="electrolyte">
+                <option value="m_NaCl">Molten sodium chloride</option>
+                <option value="d_NaCl">Dilute aqueous sodium chloride</option>
+                <option value="c_NaCl">Conc aqueous sodium chloride</option>
+                <option value="d_HCl">Dilute hydrochloric acid</option>
+                <option value="c_HCl">Conc hydrochloric acid</option>
+                <option value="a_CuSO4">Aqueous copper(II) sulfate</option>
+                <option value="a_ZnNO3">Aqueous zinc nitrate</option>
+                <option value="a_AgNO3">Aqueous silver nitrate</option>
+            </select>
+        </div>
+        <div>
+            <label>Cathode (-) Material</label>
+            <select id="catMat" disabled>
+                <option value="graphite" selected>Graphite</option>
+                <option value="platinum">Platinum</option>
+                <option value="copper">Copper</option>
+                <option value="zinc">Zinc</option>
+                <option value="silver">Silver</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="setup-visual">
+        <svg width="500" height="320" viewBox="0 0 500 320">
+            <line x1="240" y1="20" x2="240" y2="60" stroke="#000" stroke-width="2" />
+            <line x1="260" y1="30" x2="260" y2="50" stroke="#000" stroke-width="6" />
+            <path d="M 165 100 L 165 40 L 240 40" class="wire" />
+            <path d="M 335 100 L 335 40 L 260 40" class="wire" />
+            
+            <path d="M 120 100 L 120 280 Q 120 290 130 290 L 370 290 Q 380 290 380 280 L 380 100" class="beaker" />
+            <rect id="liquid" x="122" y="130" width="256" height="158" class="liquid" fill="#e3f2fd" />
+            
+            <rect id="visAnTop" x="150" y="80" width="30" height="50" fill="#333" />
+            <rect id="visAnSubmerged" x="150" y="130" width="30" height="110" fill="#333" />
+
+            <rect id="visCat" x="320" y="80" width="30" height="160" fill="#aaa" />
+            <rect id="platingLayer" x="317" y="130" width="36" height="110" fill="transparent" style="opacity:0; pointer-events:none;" />
+            
+            <g id="anBubbles"></g>
+            <g id="catBubbles"></g>
+        </svg>
+    </div>
+
+    <div class="results">
+        <div class="card">
+            <h3>Anode (+) Reaction</h3>
+            <div class="result-item"><span class="result-label">Ions attracted:</span> <span id="anIons">-</span></div>
+            <div class="result-item"><span class="result-label">Product formed:</span> <span id="anProd">-</span></div>
+            <div class="result-item"><span class="result-label">Observations:</span> <span id="anObs">-</span></div>
+            <div class="result-item"><span class="result-label">Half-equation:</span> <div class="equation" id="anEq">-</div></div>
+        </div>
+        <div class="card">
+            <h3>Cathode (-) Reaction</h3>
+            <div class="result-item"><span class="result-label">Ions attracted:</span> <span id="catIons">-</span></div>
+            <div class="result-item"><span class="result-label">Product formed:</span> <span id="catProd">-</span></div>
+            <div class="result-item"><span class="result-label">Observations:</span> <span id="catObs">-</span></div>
+            <div class="result-item"><span class="result-label">Half-equation:</span> <div class="equation" id="catEq">-</div></div>
+        </div>
+    </div>
+      </main>
+
+      <aside class="ranking-sidebar" aria-label="Ion discharge ranking activity">
+        <h2>⚗️ Rank the ions</h2>
+        <p class="rank-intro">Drag each ion from the bank into the electrochemical series. Use <b>1 for the hardest to discharge</b>; ease of discharge increases down the series.</p>
+        <p class="mobile-rank-help">On a phone: tap an ion, then tap the box where you want to place it. Tap a placed ion to return it to the bank.</p>
+
+        <section class="rank-section">
+          <h3>Electrochemical Series of Cations</h3>
+          <div class="ion-bank" id="cation-bank" aria-label="Cation ion bank">
+            <span class="ion-chip" draggable="true" data-ion="Ag⁺" data-kind="cation">Ag⁺</span>
+            <span class="ion-chip" draggable="true" data-ion="Cu²⁺" data-kind="cation">Cu²⁺</span>
+            <span class="ion-chip" draggable="true" data-ion="H⁺" data-kind="cation">H⁺</span>
+            <span class="ion-chip" draggable="true" data-ion="Na⁺" data-kind="cation">Na⁺</span>
+            <span class="ion-chip" draggable="true" data-ion="Zn²⁺" data-kind="cation">Zn²⁺</span>
+          </div>
+          <div class="rank-list" id="cation-ranks"></div>
+        </section>
+
+        <section class="rank-section">
+          <h3>Electrochemical Series of Anions</h3>
+          <div class="ion-bank" id="anion-bank" aria-label="Anion ion bank">
+            <span class="ion-chip" draggable="true" data-ion="Cl⁻" data-kind="anion">Cl⁻</span>
+            <span class="ion-chip" draggable="true" data-ion="NO₃⁻" data-kind="anion">NO₃⁻</span>
+            <span class="ion-chip" draggable="true" data-ion="OH⁻" data-kind="anion">OH⁻</span>
+            <span class="ion-chip" draggable="true" data-ion="SO₄²⁻" data-kind="anion">SO₄²⁻</span>
+          </div>
+          <div class="rank-list" id="anion-ranks"></div>
+        </section>
+
+        <div class="rank-actions">
+          <button class="rank-btn primary" id="check-ranking" type="button">Check ranking</button>
+          <button class="rank-btn" id="reset-ranking" type="button">Reset</button>
+        </div>
+        <div class="rank-feedback" id="rank-feedback" role="status" aria-live="polite"></div>
+        <p class="rank-note">The electrochemical series of anions applies only to <b>dilute</b> aqueous electrolytes. <b>Concentrated</b> aqueous <b>halide</b> electrolytes (e.g. concentrated aqueous NaCl) will favour the discharge of the halide ions (e.g. Cl⁻).</p>
+      </aside>
+    </div>
+</div>
+
+<script>
+const mats = { graphite: "#2c3e50", platinum: "#d5d5d5", copper: "#b87333", zinc: "#95a5a6", silver: "#e5e8e8" };
+const platingColors = { "Sodium metal": "#e0e0e0", "Copper metal": "#b87333", "Silver metal": "#e5e8e8", "Zinc metal": "#7f8c8d" };
+
+const data = {
+    m_NaCl: { color: "#fff9c4", catI: "Na⁺", anI: "Cl⁻", cP: "Sodium metal", cO: "Silvery molten metal forms", cE: "Na⁺(l) + e⁻ → Na(l)", aP: "Chlorine gas", aO: "Effervesence of yellow-green gas forms", aE: "2Cl⁻(l) → Cl₂(g) + 2e⁻" },
+    d_NaCl: { color: "#e3f2fd", catI: "Na⁺, H⁺", anI: "Cl⁻, OH⁻", cP: "Hydrogen gas", cO: "Effervescence of colourless gas forms", cE: "2H⁺(aq) + 2e⁻ → H₂(g)", aP: "Oxygen gas", aO: "Effervescence of colourless gas forms", aE: "4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻" },
+    c_NaCl: { color: "#bbdefb", catI: "Na⁺, H⁺", anI: "Cl⁻, OH⁻", cP: "Hydrogen gas", cO: "Effervescence of colourless gas forms", cE: "2H⁺(aq) + 2e⁻ → H₂(g)", aP: "Chlorine gas", aO: "Pale green-yellow bubbles", aE: "2Cl⁻(aq) → Cl₂(g) + 2e⁻" },
+    d_HCl: { color: "#f1f8e9", catI: "H⁺", anI: "Cl⁻, OH⁻", cP: "Hydrogen gas", cO: "Effervescence of colourless gas forms", cE: "2H⁺(aq) + 2e⁻ → H₂(g)", aP: "Oxygen gas", aO: "Effervescence of colourless gas forms", aE: "4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻" },
+    c_HCl: { color: "#dcedc8", catI: "H⁺", anI: "Cl⁻, OH⁻", cP: "Hydrogen gas", cO: "Effervescence of colourless gas forms", cE: "2H⁺(aq) + 2e⁻ → H₂(g)", aP: "Chlorine gas", aO: "Effervesence of yellow-green gas forms", aE: "2Cl⁻(aq) → Cl₂(g) + 2e⁻" },
+    a_CuSO4: { color: "#e1f5fe", catI: "Cu²⁺, H⁺", anI: "SO₄²⁻, OH⁻", cP: "Copper metal", cO: "Reddish-brown solid deposits", cE: "Cu²⁺(aq) + 2e⁻ → Cu(s)", aP: "Oxygen gas", aO: "Effervescence of colourless gas forms", aE: "4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻" },
+    a_ZnNO3: { color: "#eeeeee", catI: "Zn²⁺, H⁺", anI: "NO₃⁻, OH⁻", cP: "Hydrogen gas", cO: "Effervescence of colourless gas forms", cE: "2H⁺(aq) + 2e⁻ → H₂(g)", aP: "Oxygen gas", aO: "Effervescence of colourless gas forms", aE: "4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻" },
+    a_AgNO3: { color: "#f5f5f5", catI: "Ag⁺, H⁺", anI: "NO₃⁻, OH⁻", cP: "Silver metal", cO: "Grey solid deposits", cE: "Ag⁺(aq) + e⁻ → Ag(s)", aP: "Oxygen gas", aO: "Effervescence of colourless gas forms", aE: "4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻" }
+};
+
+function validateConstraints() {
+    const elBox = document.getElementById('electrolyte');
+    const anBox = document.getElementById('anMat');
+    const catBox = document.getElementById('catMat');
+    
+    let el = elBox.value;
+    let an = anBox.value;
+    let cat = catBox.value;
+
+    let changed = false;
+
+    // 1. Molten NaCl Rule: Both electrodes MUST be Graphite or Platinum
+    if (el === 'm_NaCl') {
+        if (!['graphite', 'platinum'].includes(an)) { anBox.value = 'graphite'; changed = true; }
+        if (!['graphite', 'platinum'].includes(cat)) { catBox.value = 'graphite'; changed = true; }
+    }
+
+    // 2. Metal Anode Rules (Linked Electrolytes)
+    if (an === 'copper' && el !== 'a_CuSO4') {
+        elBox.value = 'a_CuSO4';
+        changed = true;
+    }
+    if (an === 'zinc' && el !== 'a_ZnNO3') {
+        elBox.value = 'a_ZnNO3';
+        changed = true;
+    }
+    if (an === 'silver' && el !== 'a_AgNO3') {
+        elBox.value = 'a_AgNO3';
+        changed = true;
+    }
+
+    // Visual feedback for auto-correction
+    if (changed) {
+        elBox.classList.add('invalid-flash');
+        setTimeout(() => elBox.classList.remove('invalid-flash'), 500);
+    }
+}
+
+function update() {
+    validateConstraints();
+
+    const elType = document.getElementById('electrolyte').value;
+    const el = data[elType];
+    const anM = document.getElementById('anMat').value;
+    const catM = document.getElementById('catMat').value;
+
+    // --- ANODE LOGIC (Left) ---
+    const visAnTop = document.getElementById('visAnTop');
+    const visAnSub = document.getElementById('visAnSubmerged');
+    
+    visAnTop.setAttribute('fill', mats[anM]);
+    visAnSub.setAttribute('fill', mats[anM]);
+
+    let finalAnProd = el.aP;
+    let finalAnObs = el.aO;
+    let finalAnEq = el.aE;
+    let isDissolving = false;
+
+    if (['copper', 'zinc', 'silver'].includes(anM) && elType !== 'm_NaCl') {
+        isDissolving = true;
+        const cfg = { copper:['Cu','Cu²⁺','2e⁻'], zinc:['Zn','Zn²⁺','2e⁻'], silver:['Ag','Ag⁺','e⁻'] }[anM];
+        finalAnProd = `${cfg[1]} ions`;
+        finalAnObs = `${anM.charAt(0).toUpperCase() + anM.slice(1)} anode decreases in size`;
+        finalAnEq = `${cfg[0]}(s) → ${cfg[1]}(aq) + ${cfg[2]}`;
+    }
+
+    visAnSub.setAttribute('width', isDissolving ? 20 : 30);
+    visAnSub.setAttribute('x', isDissolving ? 155 : 150);
+
+    document.getElementById('anIons').innerText = el.anI;
+    document.getElementById('anProd').innerText = finalAnProd;
+    document.getElementById('anObs').innerText = finalAnObs;
+    document.getElementById('anEq').innerText = finalAnEq;
+
+    // --- CATHODE LOGIC (Right) ---
+    const visCat = document.getElementById('visCat');
+    visCat.setAttribute('fill', mats[catM]);
+    
+    let finalCatObs = el.cO;
+    const productMetal = el.cP.split(' ')[0].toLowerCase();
+    if (el.cP.includes("metal") && catM === productMetal) {
+        finalCatObs = `${catM.charAt(0).toUpperCase() + catM.slice(1)} cathode increases in size`;
+    }
+
+    document.getElementById('catIons').innerText = el.catI;
+    document.getElementById('catProd').innerText = el.cP;
+    document.getElementById('catObs').innerText = finalCatObs;
+    document.getElementById('catEq').innerText = el.cE;
+
+    // Bubbles & Plating
+    toggleBubbles('anBubbles', finalAnObs.includes("bubbles") || finalAnObs.includes("gas"), 165);
+    toggleBubbles('catBubbles', el.cO.includes("bubbles") || el.cO.includes("gas"), 335);
+
+    const plate = document.getElementById('platingLayer');
+    if (el.cP.includes("metal")) {
+        plate.setAttribute('fill', platingColors[el.cP] || "#bdc3c7");
+        plate.style.opacity = "1";
+    } else {
+        plate.style.opacity = "0";
+    }
+
+    document.getElementById('liquid').style.fill = el.color;
+}
+
+function toggleBubbles(id, active, x) {
+    const g = document.getElementById(id);
+    g.innerHTML = '';
+    if (!active) return;
+    for (let i = 0; i < 10; i++) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", x + (Math.random() * 20 - 10));
+        c.setAttribute("cy", 200 + Math.random() * 40);
+        c.setAttribute("r", 1.5 + Math.random() * 2);
+        c.setAttribute("class", "bubble");
+        c.style.animationDelay = `${Math.random() * 2}s`;
+        g.appendChild(c);
+    }
+}
+
+
+// ── Drag-and-drop ion ranking activity ───────────────────────────────────
+const rankingConfig = {
+  cation: {
+    count: 3,
+    bank: 'cation-bank',
+    target: 'cation-ranks'
+  },
+  anion: {
+    count: 3,
+    bank: 'anion-bank',
+    target: 'anion-ranks'
+  }
+};
+let draggedIon = null;
+let selectedIon = null;
+let materialsUnlocked = false;
+
+function makeRankSlots(kind) {
+  const cfg = rankingConfig[kind];
+  const root = document.getElementById(cfg.target);
+  root.innerHTML = '';
+  for (let i=1; i<=cfg.count; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'rank-slot';
+    slot.dataset.kind = kind;
+    slot.dataset.rank = String(i);
+    const dropCount = (i === 1 || (kind === 'cation' && i === 3)) ? 2 : 1;
+    let drops = '';
+    for (let j=0; j<dropCount; j++) {
+      drops += '<div class="rank-drop"><span class="rank-placeholder">Drop ion here</span></div>';
+    }
+    slot.innerHTML = `<span class="rank-num">${i}</span><div class="rank-drop-group">${drops}</div>`;
+    slot.querySelectorAll('.rank-drop').forEach(dropArea => {
+      dropArea.addEventListener('click', () => {
+        if (selectedIon && selectedIon.dataset.kind === kind) {
+          const movingIon = selectedIon;
+          placeIon(movingIon, dropArea);
+        }
+      });
+      dropArea.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('over'); });
+      dropArea.addEventListener('dragleave', () => slot.classList.remove('over'));
+      dropArea.addEventListener('drop', e => {
+        e.preventDefault();
+        slot.classList.remove('over');
+        if (!draggedIon || draggedIon.dataset.kind !== kind) return;
+        placeIon(draggedIon, dropArea);
+      });
+    });
+    root.appendChild(slot);
+  }
+}
+
+function attachIonEvents(chip) {
+  chip.addEventListener('click', e => {
+    e.stopPropagation();
+    if (chip.parentElement.classList.contains('rank-drop')) {
+      if (selectedIon) selectedIon.classList.remove('selected');
+      selectedIon = null;
+      document.getElementById(rankingConfig[chip.dataset.kind].bank).appendChild(chip);
+      chip.classList.remove('selected');
+      hideRankingFeedback();
+      return;
+    }
+    if (selectedIon === chip) {
+      chip.classList.remove('selected');
+      selectedIon = null;
+      return;
+    }
+    if (selectedIon) selectedIon.classList.remove('selected');
+    selectedIon = chip;
+    chip.classList.add('selected');
+  });
+  chip.addEventListener('dragstart', e => {
+    draggedIon = chip;
+    chip.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', chip.dataset.ion);
+  });
+  chip.addEventListener('dragend', () => {
+    chip.classList.remove('dragging');
+    draggedIon = null;
+    document.querySelectorAll('.rank-slot').forEach(s => s.classList.remove('over'));
+  });
+}
+
+function placeIon(chip, dropArea) {
+  if (selectedIon && selectedIon !== chip) selectedIon.classList.remove('selected');
+  if (selectedIon === chip) selectedIon = null;
+  chip.classList.remove('selected');
+  const existing = dropArea.querySelector('.ion-chip');
+  const origin = chip.parentElement;
+  if (existing && existing !== chip) {
+    const bank = document.getElementById(rankingConfig[existing.dataset.kind].bank);
+    bank.appendChild(existing);
+  }
+  if (chip.parentElement.classList.contains('rank-drop')) {
+    chip.parentElement.innerHTML = '<span class="rank-placeholder">Drop ion here</span>';
+  }
+  dropArea.innerHTML = '';
+  dropArea.appendChild(chip);
+  if (origin && origin.classList.contains('rank-drop') && origin.children.length === 0) {
+    origin.innerHTML = '<span class="rank-placeholder">Drop ion here</span>';
+  }
+  hideRankingFeedback();
+}
+
+function hideRankingFeedback() {
+  const fb = document.getElementById('rank-feedback');
+  fb.className = 'rank-feedback';
+  fb.textContent = '';
+}
+
+function unlockMaterials() {
+  if (materialsUnlocked) return;
+  materialsUnlocked = true;
+  document.getElementById('anMat').disabled = false;
+  document.getElementById('catMat').disabled = false;
+}
+
+function resetRanking() {
+  if (selectedIon) selectedIon.classList.remove('selected');
+  selectedIon = null;
+  Object.values(rankingConfig).forEach(cfg => {
+    const bank = document.getElementById(cfg.bank);
+    document.querySelectorAll(`#${cfg.target} .ion-chip`).forEach(chip => bank.appendChild(chip));
+  });
+  makeRankSlots('cation');
+  makeRankSlots('anion');
+  hideRankingFeedback();
+}
+
+function checkRanking() {
+  let correct = 0, total = 9, complete = true;
+  const cationSlots = [...document.querySelectorAll('#cation-ranks .rank-slot')];
+  const firstCationIons = [...cationSlots[0].querySelectorAll('.ion-chip')].map(chip => chip.dataset.ion);
+  const secondCation = cationSlots[1].querySelector('.ion-chip')?.dataset.ion;
+  const thirdCationIons = [...cationSlots[2].querySelectorAll('.ion-chip')].map(chip => chip.dataset.ion);
+  if (firstCationIons.length !== 2 || !secondCation || thirdCationIons.length !== 2) complete = false;
+  // Shared ranks are assessed as a pair: left/right placement is irrelevant.
+  const sameIonPair = (actual, expected) => actual.length === 2 &&
+    [...actual].sort().join('|') === [...expected].sort().join('|');
+  const firstCationCorrect = sameIonPair(firstCationIons, ['Na⁺', 'Zn²⁺']);
+  const secondCationCorrect = secondCation === 'H⁺';
+  const thirdCationCorrect = sameIonPair(thirdCationIons, ['Ag⁺', 'Cu²⁺']);
+  if (firstCationCorrect) correct += 2;
+  if (secondCationCorrect) correct++;
+  if (thirdCationCorrect) correct += 2;
+
+  const anionSlots = [...document.querySelectorAll('#anion-ranks .rank-slot')];
+  const firstRankIons = [...anionSlots[0].querySelectorAll('.ion-chip')].map(chip => chip.dataset.ion);
+  if (firstRankIons.length !== 2) complete = false;
+  const firstRankCorrect = sameIonPair(firstRankIons, ['NO₃⁻', 'SO₄²⁻']);
+  if (firstRankCorrect) correct += 2;
+  const secondIon = anionSlots[1].querySelector('.ion-chip')?.dataset.ion;
+  const thirdIon = anionSlots[2].querySelector('.ion-chip')?.dataset.ion;
+  if (!secondIon || !thirdIon) complete = false;
+  // Required ranking in this activity: Cl⁻ at rank 2 and OH⁻ at rank 3.
+  if (secondIon === 'Cl⁻') correct++;
+  if (thirdIon === 'OH⁻') correct++;
+
+  const fb = document.getElementById('rank-feedback');
+  fb.className = 'rank-feedback show ' + (complete && correct === total ? 'good' : 'try');
+  if (!complete) {
+    fb.textContent = 'Complete both ranking charts before checking your answers.';
+  } else if (correct === total) {
+    fb.textContent = 'Excellent! Both electrochemical series are correct. The anode and cathode material menus are now unlocked.';
+    unlockMaterials();
+  } else {
+    fb.textContent = `${correct} of ${total} ions are in the correct positions.`;
+  }
+}
+
+document.querySelectorAll('.ion-chip').forEach(attachIonEvents);
+['cation-bank','anion-bank'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    if (selectedIon && e.target === e.currentTarget) {
+      e.currentTarget.appendChild(selectedIon);
+      selectedIon.classList.remove('selected');
+      selectedIon = null;
+      hideRankingFeedback();
+    }
+  });
+});
+makeRankSlots('cation');
+makeRankSlots('anion');
+document.getElementById('check-ranking').addEventListener('click', checkRanking);
+document.getElementById('reset-ranking').addEventListener('click', resetRanking);
+
+
+document.querySelectorAll('select').forEach(s => s.addEventListener('change', update));
+update();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formula Frenzy | Chemistry Challenge</title>
+<style>
+:root{
+  --ink:#20344a;--muted:#60758b;--sky:#eaf5ff;--blue:#4b8ecb;--blue2:#2f70ad;
+  --purple:#8268cf;--pink:#f28caf;--yellow:#ffd66b;--green:#3caa79;--red:#e46e77;
+  --white:#fff;--line:#d6e6f4;--shadow:0 12px 32px rgba(47,93,137,.12)
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 10% 5%,#fff3d9 0,transparent 25%),
+ radial-gradient(circle at 90% 12%,#f7eaff 0,transparent 25%),linear-gradient(135deg,#edf7ff,#f8fbff 55%,#fff5f8)}
+button,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:980px;margin:auto;padding:22px 18px 36px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,#ffcf68,#ff9eae);display:grid;place-items:center;font-size:27px;box-shadow:0 7px 18px #f5b6a955}
+.brand h1{font-size:clamp(23px,4vw,34px);margin:0;font-weight:900;letter-spacing:-1px}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.pill{border:1px solid var(--line);background:#ffffffc9;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800;color:var(--blue2)}
+.screen{background:#ffffffdc;border:1px solid #fff;border-radius:26px;box-shadow:var(--shadow);padding:clamp(18px,4vw,34px)}
+.hero{text-align:center;padding:12px 8px 22px}
+.hero .emoji{font-size:54px;filter:drop-shadow(0 6px 5px #b9d2e8)}
+.hero h2{font-size:clamp(27px,5vw,42px);margin:8px 0;color:#294b6b;letter-spacing:-1.2px}
+.hero p{max-width:590px;margin:0 auto;color:var(--muted);line-height:1.55}
+.setup{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px auto;max-width:720px}
+.field{background:#f4f9ff;border:1px solid var(--line);border-radius:17px;padding:15px;text-align:left}
+.field label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:900;color:#63809a;margin-bottom:9px}
+.field select{width:100%;border:1px solid #c9dced;background:white;color:var(--ink);padding:12px;border-radius:11px;font-weight:700;outline:none}
+.start{display:block;margin:18px auto 0;border:0;border-radius:15px;padding:15px 28px;background:linear-gradient(100deg,#4b91d0,#826bd1);color:white;font-weight:900;font-size:17px;box-shadow:0 8px 18px #648fcb55;transition:.15s}
+.start:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.rules{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.rule{background:#fff7e4;border:1px solid #f4e2b6;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800;color:#81632b}
+.hidden{display:none!important}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.timer-stat strong{color:#d16b45}
+.timer-stat.urgent strong{color:#d83e50;animation:pulse .65s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.game-toolbar{display:flex;justify-content:flex-end;margin-bottom:12px}
+.restart{border:1px solid #e7c7c8;background:#fff7f7;color:#b14f59;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:900}
+.restart:hover{background:#ffeded}
+.stat{background:#f4f9ff;border:1px solid var(--line);border-radius:15px;padding:11px 14px;text-align:center}
+.stat small{display:block;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+.stat strong{display:block;font-size:23px;margin-top:3px}
+.timer-row{display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.timer-track{height:11px;flex:1;background:#e7f0f8;border-radius:99px;overflow:hidden}
+.timer-track span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#69b8db,#9a83df);border-radius:99px;transition:width .12s linear}
+.timer-readout{min-width:38px;text-align:right;font-size:14px;font-weight:900;color:#d16b45;font-variant-numeric:tabular-nums}
+.timer-row.urgent .timer-track span{background:linear-gradient(90deg,#f0a05f,#d83e50)}
+.timer-row.urgent .timer-readout{color:#d83e50;animation:pulse .65s infinite alternate}
+.question-card{border-radius:22px;background:linear-gradient(135deg,#eef7ff,#f7f3ff);border:1px solid #dce8f6;padding:clamp(18px,4vw,30px);text-align:center}
+.qtag{display:inline-block;background:#fff;border:1px solid var(--line);color:#6684a0;border-radius:99px;padding:7px 12px;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.prompt{font-size:15px;font-weight:800;color:#64809a;margin:16px 0 9px}
+.target{font-size:clamp(32px,7vw,54px);font-weight:900;letter-spacing:-1px;color:#294d70;min-height:66px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.target.formula{font-family:Arial,Helvetica,sans-serif;letter-spacing:0}
+.hint{font-size:12px;color:#8095a8;margin-top:7px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.answer{position:relative;text-align:left;background:white;border:2px solid #dce8f3;border-radius:16px;padding:16px 17px;min-height:66px;color:#29465f;font-weight:800;font-size:15px;display:flex;align-items:center;gap:12px;transition:.14s}
+.answer:hover:not(:disabled){border-color:#8db9df;transform:translateY(-2px);box-shadow:0 6px 15px #7aa8cf22}
+.answer .letter{flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:#edf5fc;color:#5985ac;display:grid;place-items:center;font-size:12px}
+.answer.correct{border-color:var(--green);background:#edfbf4;color:#20784f}
+.answer.correct .letter{background:#d4f4e3;color:#20784f}
+.answer.wrong{border-color:var(--red);background:#fff0f1;color:#a9434b}
+.answer.wrong .letter{background:#ffe0e2;color:#a9434b}
+.answer:disabled{cursor:default}
+.feedback{min-height:54px;margin:14px 0 0;padding:13px 16px;border-radius:14px;text-align:center;font-weight:800;font-size:14px;line-height:1.4}
+.feedback.good{background:#e9faf1;color:#23784f;border:1px solid #c8efd9}
+.feedback.bad{background:#fff0f1;color:#a9434b;border:1px solid #f5d1d4}
+.feedback.neutral{background:#f4f8fc;color:#68829a;border:1px solid #e1ebf4}
+.nextrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.nextrow .note{font-size:12px;color:#8295a7;font-weight:700}
+.next{border:0;border-radius:13px;padding:12px 22px;background:#294f72;color:white;font-weight:900;min-width:130px}
+.next:disabled{opacity:.4;cursor:not-allowed}
+.end{text-align:center;padding:16px}
+.end .trophy{font-size:68px}
+.end h2{font-size:clamp(29px,5vw,42px);margin:8px 0}
+.scorebig{font-size:clamp(42px,8vw,68px);font-weight:900;color:#4b88c2;margin:8px 0}
+.end p{color:var(--muted);line-height:1.55}
+.review{max-width:650px;margin:20px auto;text-align:left;background:#f5f9fd;border:1px solid var(--line);border-radius:16px;padding:15px}
+.review h3{margin:0 0 10px}
+.reviewrow{padding:9px 0;border-top:1px solid #e1ebf3;font-size:13px;line-height:1.5}
+.reviewrow b{color:#315f83}
+.secondary{border:1px solid #c9dced;background:white;color:#456e91;border-radius:13px;padding:12px 19px;font-weight:900}
+.footer{text-align:center;color:#8ba0b2;font-size:11px;margin-top:17px}
+@media(max-width:600px){.setup{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.top{align-items:flex-start}.pill{font-size:10px}.hud{grid-template-columns:repeat(2,1fr);gap:6px}.stat{padding:9px 5px}.stat strong{font-size:19px}.answer{min-height:58px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><div class="logo">⚗️</div><div><h1>Formula Frenzy</h1><p>The chemical formulae showdown · practice</p></div></div>
+    <div class="pill">🧪 CHEMISTRY ARCADE</div>
+  </div>
+
+  <section class="screen" id="home">
+    <div class="hero">
+      <div class="emoji">🧫✨</div>
+      <h2>Ready, set, react!</h2>
+      <p>You’ll be given a chemical name. Choose its correct formula from four options, collect points and prove you’re a formula whiz. Watch those subscripts and ion charges!</p>
+    </div>
+    <div class="setup">
+      <div class="field"><label for="topic">Choose your challenge</label>
+        <select id="topic"><option value="mixed">⚡ Mixed: Ionic + Covalent</option><option value="ionic">🔷 Ionic compounds</option><option value="covalent">🟣 Covalent compounds</option></select>
+      </div>
+      <div class="field"><label for="difficulty">Choose your difficulty</label>
+        <select id="difficulty"><option value="moderate" selected>🟡 Moderate</option><option value="difficult">🔴 Difficult</option></select>
+      </div>
+    </div>
+    <button class="start" id="start">🚀 Start the challenge</button>
+    <div class="rules"><span class="rule">⭐ Up to 20 marks per correct answer</span><span class="rule">🏆 Beat your best score</span></div>
+  </section>
+
+  <section class="screen hidden" id="game">
+    <div class="game-toolbar"><button class="restart" id="restart">↻ Restart challenge</button></div>
+    <div class="hud">
+      <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+      <div class="stat"><small>Question</small><strong id="qcount">1 / 10</strong></div>
+      <div class="stat"><small>Streak 🔥</small><strong id="streak">0</strong></div>
+      <div class="stat difficulty-stat"><small>Difficulty</small><strong id="difficultyIndicator">Moderate</strong></div>
+    </div>
+    <div class="timer-row" id="timerstat" aria-label="Time remaining">
+      <div class="timer-track"><span id="bar"></span></div>
+      <span class="timer-readout"><span id="timer">20</span>s</span>
+    </div>
+    <div class="question-card">
+      <span class="qtag" id="qtag">IONIC COMPOUND</span>
+      <div class="prompt" id="prompt">Choose the correct chemical name:</div>
+      <div class="target" id="target">NaCl</div>
+      <div class="hint" id="hint">Select one of the four options below.</div>
+    </div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback neutral" id="feedback">Answer quickly to earn up to 20 marks!</div>
+    <div class="nextrow"><span class="note" id="progressnote">Up to 20 marks for this question</span><button class="next" id="next" disabled>Next question →</button></div>
+  </section>
+
+  <section class="screen hidden" id="results">
+    <div class="end">
+      <div class="trophy" id="trophy">🏆</div>
+      <h2 id="endtitle">Challenge complete!</h2>
+      <p>Your final score · 10 questions</p>
+      <div class="scorebig" id="finalscore">0</div>
+      <p id="endmessage"></p>
+      <div class="review" id="review"><h3>📝 Answer review</h3><div id="reviewlist"></div></div>
+      <button class="start" id="again">↻ Play again</button>
+    </div>
+  </section>
+  <div class="footer">Formula Frenzy · Ionic and covalent compound practice · 20-second timer · Up to 20 marks per question</div>
+</div>
+<script>
+// Ionic ions from the supplied reference lists.
+const cations=[
+ ['hydrogen','H',1],['sodium','Na',1],['potassium','K',1],['silver','Ag',1],['ammonium','NH4',1],
+ ['magnesium','Mg',2],['calcium','Ca',2],['barium','Ba',2],['iron(II)','Fe',2],['copper(II)','Cu',2],['zinc','Zn',2],['lead(II)','Pb',2],
+ ['iron(III)','Fe',3],['aluminium','Al',3]
+];
+const anions=[
+ ['fluoride','F',1],['chloride','Cl',1],['bromide','Br',1],['iodide','I',1],['hydroxide','OH',1],['nitrate','NO3',1],['manganate(VII)','MnO4',1],
+ ['oxide','O',2],['carbonate','CO3',2],['sulfate','SO4',2],['phosphate','PO4',3]
+];
+// Curated binary covalent compounds using non-metals in Periods 1–3 (H, C, N, O, F, P, S, Cl).
+// Systematic prefix names are used rather than common names.
+const covalent=[
+ ['CO','carbon monoxide'],['CO2','carbon dioxide'],['CS2','carbon disulfide'],['CCl4','carbon tetrachloride'],['CF4','carbon tetrafluoride'],
+ ['N2O','dinitrogen monoxide'],['NO','nitrogen monoxide'],['NO2','nitrogen dioxide'],['N2O3','dinitrogen trioxide'],['N2O4','dinitrogen tetroxide'],['N2O5','dinitrogen pentoxide'],
+ ['NH3','nitrogen trihydride'],['NF3','nitrogen trifluoride'],['NCl3','nitrogen trichloride'],
+ ['H2O','dihydrogen monoxide'],['H2S','dihydrogen monosulfide'],['HF','hydrogen fluoride'],['HCl','hydrogen chloride'],['HBr','hydrogen bromide'],
+ ['SO2','sulfur dioxide'],['SO3','sulfur trioxide'],['SF6','sulfur hexafluoride'],['SCl2','sulfur dichloride'],['CS2','carbon disulfide'],
+ ['PCl3','phosphorus trichloride'],['PCl5','phosphorus pentachloride'],['PF3','phosphorus trifluoride'],['PF5','phosphorus pentafluoride'],
+ ['P4O6','tetraphosphorus hexoxide'],['P4O10','tetraphosphorus decoxide'],
+ ['BrF3','bromine trifluoride'],['ClF3','chlorine trifluoride'],['SF4','sulfur tetrafluoride'],['IF5','iodine pentafluoride'],
+ ['Cl2O','dichlorine monoxide'],['ClO2','chlorine dioxide'],['Cl2O7','dichlorine heptoxide'],['OF2','oxygen difluoride']
+];
+
+function subscript(s){return String(s).replace(/[0-9]+/g,n=>[...n].map(x=>'₀₁₂₃₄₅₆₇₈₉'[+x]).join(''));}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+const polyAnions=['hydroxide','nitrate','manganate(VII)','carbonate','sulfate','phosphate'];
+function ionicFormulaWithCounts(cat,an,nc,na){
+ const catPoly=cat[0]==='ammonium';
+ const anPoly=polyAnions.includes(an[0]);
+ const c=(nc>1 && catPoly)?`(${cat[1]})${nc}`:cat[1]+(nc>1?nc:'');
+ const a=(na>1 && anPoly)?`(${an[1]})${na}`:an[1]+(na>1?na:'');
+ return c+a;
+}
+function ionicFormula(cat,an){
+ const g=gcd(cat[2],an[2]);
+ return ionicFormulaWithCounts(cat,an,an[2]/g,cat[2]/g);
+}
+function isChemicallyPlausiblePair(cat,an){
+ // Hydrogen ions are used in acid formulae, not named as ordinary ionic compounds here.
+ if(cat[0]==='hydrogen') return false;
+ // Ammonium hydroxide is conventionally aqueous ammonia, not an isolable ionic compound.
+ if(cat[0]==='ammonium' && an[0]==='hydroxide') return false;
+ // Avoid unstable / misleading combinations that are not normally treated as discrete salts.
+ if(cat[0]==='ammonium' && an[0]==='oxide') return false;
+ if(cat[0]==='silver' && an[0]==='hydroxide') return false;
+ if(cat[0]==='iron(III)' && an[0]==='carbonate') return false;
+ if(cat[0]==='aluminium' && an[0]==='carbonate') return false;
+ if(cat[0]==='copper(II)' && an[0]==='carbonate') return false;
+ return true;
+}
+function buildIonic(){
+ const list=[];
+ for(const c of cations) for(const a of anions){
+   if(!isChemicallyPlausiblePair(c,a)) continue;
+   const poly=c[0]==='ammonium'||polyAnions.includes(a[0]);
+   list.push({kind:'Ionic',name:c[0]+' '+a[0],formula:ionicFormula(c,a),poly,cat:c,an:a});
+ }
+ return uniqueBy(list,'formula');
+}
+// Covalent tiers are curated by formula/prefix complexity: straightforward names are easy;\n// compounds with larger atom counts or less familiar prefixes are moderate; the remaining\n// less common / more demanding formulae are difficult.
+// Covalent compounds are grouped by naming/formula complexity.
+// Moderate: familiar binary compounds using prefixes up to tri-.
+// Difficult: tetra- or higher prefixes, or more involved multi-atom formulae.
+const moderateCovalent = new Set([
+ 'CO','CO2','CS2','NO','NO2','N2O','NH3','NF3','NCl3',
+ 'H2O','H2S','HF','HCl','HBr','SO2','SO3','SCl2',
+ 'PCl3','PF3','Cl2O','ClO2','OF2','BrF3','ClF3'
+]);
+const difficultCovalent = new Set([
+ 'CCl4','CF4','N2O3','N2O4','N2O5','SF6','PCl5','PF5',
+ 'P4O6','P4O10','Cl2O7','SF4','IF5'
+]);
+
+function ionicDifficulty(item) {
+ const c=item.cat, a=item.an;
+ const g=gcd(c[2],a[2]);
+ const cationCount=a[2]/g, anionCount=c[2]/g;
+ const variableOxidationState=['iron(II)','iron(III)','copper(II)','lead(II)'].includes(c[0]);
+ const silverOrZinc=['silver','zinc'].includes(c[0]);
+ const polyCation=c[0]==='ammonium';
+ const polyAnion=polyAnions.includes(a[0]);
+ const requiresBrackets=(polyCation && cationCount>1)||(polyAnion && anionCount>1);
+ const totalIons=cationCount+anionCount;
+ return (variableOxidationState || silverOrZinc || requiresBrackets || totalIons>=4) ? 'difficult' : 'moderate';
+}
+function covalentDifficulty(item) {
+ return difficultCovalent.has(item.formula) ? 'difficult' : 'moderate';
+}
+const ionic=buildIonic();
+const cov=covalent.map(([formula,name])=>({kind:'Covalent',formula,name,poly:false}));
+const $=id=>document.getElementById(id);
+let questions=[],index=0,score=0,streak=0,answered=false,history=[];
+let timerInterval=null,questionDeadline=0;
+const QUESTION_TIME_MS=20000;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function uniqueBy(arr,key){const seen=new Set();return arr.filter(x=>{const v=x[key];if(seen.has(v))return false;seen.add(v);return true;});}
+function covalentNearMisses(item, validFormulas){
+ const tokens=[...item.formula.matchAll(/([A-Z][a-z]?)([0-9]*)/g)].map(m=>[m[1],m[2]?+m[2]:1]);
+ const candidates=[];
+ // Keep the same two elements and vary only their atom counts, producing close formula distractors.
+ if(tokens.length===2){
+   for(let a=1;a<=4;a++) for(let b=1;b<=4;b++){
+     if(a===tokens[0][1] && b===tokens[1][1]) continue;
+     const f=tokens.map((t,i)=>t[0]+((i===0?a:b)===1?'':(i===0?a:b))).join('');
+     candidates.push(f);
+   }
+ }
+ return shuffle([...new Set(candidates)].filter(f=>f!==item.formula)).slice(0,3);
+}
+function ionicNearMisses(item,validFormulas){
+ const cat=item.cat,an=item.an,g=gcd(cat[2],an[2]);
+ const correctNc=an[2]/g,correctNa=cat[2]/g,candidates=[];
+ // Alter the ion ratio while retaining the same ions. These are deliberately plausible-looking distractors.
+ for(let nc=1;nc<=3;nc++) for(let na=1;na<=3;na++){
+   if(nc===correctNc&&na===correctNa)continue;
+   candidates.push(ionicFormulaWithCounts(cat,an,nc,na));
+ }
+ // Also include common bracket/subscript slips for polyatomic ions.
+ if(polyAnions.includes(an[0]) && correctNc===1){
+   candidates.push(cat[1]+an[1]+(correctNa>1?correctNa:''));
+ }
+ return shuffle([...new Set(candidates)].filter(f=>f!==item.formula)).slice(0,3);
+}
+function makeQuestion(item,pool){
+ const answer=item.formula;
+ const validFormulas=new Set(pool.map(x=>x.formula));
+ let distractors=item.kind==='Ionic'?ionicNearMisses(item,validFormulas):covalentNearMisses(item,validFormulas);
+ // Defensive fallback: all four options remain from the same compound family and visually similar.
+ if(distractors.length<3){
+   const extras=shuffle(pool.filter(x=>x.formula!==answer&&!distractors.includes(x.formula)).map(x=>x.formula));
+   distractors=[...distractors,...extras].slice(0,3);
+ }
+ return {item,answer,options:shuffle([answer,...distractors.slice(0,3)])};
+}
+function startGame(){
+ stopQuestionTimer();
+ const topic=$('topic').value, difficulty=$('difficulty').value, n=10;
+ const levelOf=item=>item.kind==='Ionic'?ionicDifficulty(item):covalentDifficulty(item);
+ const matches=items=>uniqueBy(items.filter(item=>levelOf(item)===difficulty),'formula');
+ const ionicPool=matches(ionic);
+ const covalentPool=matches(cov);
+ let selectedPool;
+
+ if(topic==='ionic'){
+   selectedPool=ionicPool;
+ }else if(topic==='covalent'){
+   selectedPool=covalentPool;
+ }else{
+   const extraToIonic=Math.random()<0.5;
+   const ionicCount=Math.floor(n/2)+(n%2 && extraToIonic?1:0);
+   const covalentCount=n-ionicCount;
+   if(ionicPool.length<ionicCount || covalentPool.length<covalentCount){
+     $('feedback').textContent='There are not enough questions in both compound families for this difficulty and question count. Try a smaller question count or another topic.';
+     return;
+   }
+   const chosenIonic=shuffle([...ionicPool]).slice(0,ionicCount);
+   const chosenCovalent=shuffle([...covalentPool]).slice(0,covalentCount);
+   selectedPool=shuffle([...chosenIonic,...chosenCovalent]);
+ }
+ if(topic!=='mixed' && selectedPool.length<n){
+   $('feedback').textContent='Not enough questions for this combination. Please choose another topic or a smaller question count.';
+   return;
+ }
+ // Keep each question's four options drawn from the same compound family.
+ questions=shuffle([...selectedPool]).slice(0,n).map(item=>{
+   const sameKind=selectedPool.filter(x=>x.kind===item.kind);
+   return makeQuestion(item,sameKind.length>=4?sameKind:selectedPool);
+ });
+ index=0;score=0;streak=0;history=[];answered=false;
+ $('home').classList.add('hidden');$('results').classList.add('hidden');$('game').classList.remove('hidden');
+ render();
+}
+function stopQuestionTimer(){
+ if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null;}
+}
+function updateTimer(){
+ const remaining=Math.max(0,questionDeadline-Date.now());
+ $('timer').textContent=String(Math.ceil(remaining/1000));
+ $('bar').style.width=`${Math.max(0,remaining/QUESTION_TIME_MS)*100}%`;
+ $('timerstat').classList.toggle('urgent',remaining<=5000);
+ if(remaining<=0) timeExpired();
+}
+function startQuestionTimer(){
+ stopQuestionTimer();
+ questionDeadline=Date.now()+QUESTION_TIME_MS;
+ updateTimer();
+ timerInterval=setInterval(updateTimer,100);
+}
+function render(){
+ const q=questions[index];answered=false;
+ $('score').textContent=score;$('qcount').textContent=`${index+1} / ${questions.length}`;$('streak').textContent=streak;
+ $('difficultyIndicator').textContent=q.item.kind==='Ionic'?ionicDifficulty(q.item).toUpperCase():covalentDifficulty(q.item).toUpperCase();
+ $('qtag').textContent=q.item.kind.toUpperCase()+' COMPOUND';
+ $('prompt').textContent='Choose the correct chemical formula:';
+ $('target').textContent=q.item.name;
+ $('target').className='target';
+ $('hint').textContent='Read the name carefully. Think about ion charges or covalent prefixes.';
+ $('feedback').className='feedback neutral';$('feedback').textContent='Answer quickly to earn up to 20 marks!';
+ $('next').disabled=true;$('next').textContent=index===questions.length-1?'See my score 🏆':'Next question →';
+ $('progressnote').textContent='Up to 20 marks for this question';
+ const letters=['A','B','C','D'];$('answers').innerHTML='';
+ q.options.forEach((opt,i)=>{
+  const b=document.createElement('button');b.className='answer';
+  b.innerHTML=`<span class="letter">${letters[i]}</span><span>${subscript(opt)}</span>`;
+  b.addEventListener('click',()=>choose(i));$('answers').appendChild(b);
+ });
+ startQuestionTimer();
+}
+function revealCorrectOption(){
+ const q=questions[index],buttons=[...$('answers').children];
+ buttons.forEach((b,j)=>{b.disabled=true;if(q.options[j]===q.answer)b.classList.add('correct');});
+}
+function timeExpired(){
+ if(answered)return;
+ answered=true;stopQuestionTimer();
+ $('timer').textContent='0';$('bar').style.width='0%';$('timerstat').classList.add('urgent');
+ revealCorrectOption();streak=0;
+ $('feedback').className='feedback bad';
+ $('feedback').textContent=`Time's up! The correct formula is ${subscript(questions[index].item.formula)}. You earned 0 marks.`;
+ $('streak').textContent=streak;
+ $('progressnote').textContent='No marks this time — try the next one!';
+ $('next').disabled=false;
+ history.push({q:questions[index],chosen:null,correct:false,marks:0,timeLeft:0,timedOut:true});
+}
+function choose(i){
+ if(answered)return;
+ const remaining=Math.max(0,questionDeadline-Date.now());
+ if(remaining<=0){timeExpired();return;}
+ answered=true;stopQuestionTimer();
+ const q=questions[index],buttons=[...$('answers').children],chosen=q.options[i],correct=chosen===q.answer;
+ const secondsLeft=Math.min(20,Math.ceil(remaining/1000));
+ const baseMarks=correct?secondsLeft:0;
+ let streakBonus=0;
+ buttons.forEach((b,j)=>{b.disabled=true;if(q.options[j]===q.answer)b.classList.add('correct');if(j===i&&!correct)b.classList.add('wrong');});
+ if(correct){
+   streak++;
+   if(streak>=10) streakBonus=20;
+   else if(streak>=7) streakBonus=15;
+   else if(streak>=5) streakBonus=10;
+   else if(streak>=3) streakBonus=5;
+   const marks=baseMarks+streakBonus;
+   score+=marks;
+   $('feedback').className='feedback good';
+   $('feedback').textContent=streakBonus?`Brilliant! +${baseMarks} speed marks + ${streakBonus} streak bonus = +${marks} marks 🎉`:`Brilliant! +${marks} marks 🎉`;
+ } else {
+   streak=0;$('feedback').className='feedback bad';
+   $('feedback').textContent=`Not quite! The correct formula is ${subscript(q.item.formula)}. You earned 0 marks.`;
+ }
+ const marks=baseMarks+streakBonus;
+ $('score').textContent=score;$('streak').textContent=streak;
+ $('progressnote').textContent=correct?`You earned ${baseMarks} speed marks${streakBonus?` + ${streakBonus} streak bonus`:''}. Keep moving!`:'No marks this time — learn it and keep going!';
+ $('next').disabled=false;
+ history.push({q,chosen,correct,marks,baseMarks,streakBonus,timeLeft:remaining/1000,timedOut:false});
+}
+function nextQuestion(){if(!answered)return;stopQuestionTimer();index++;if(index>=questions.length){showResults();return;}render();}
+function showResults(){
+ stopQuestionTimer();
+ $('game').classList.add('hidden');$('results').classList.remove('hidden');$('bar').style.width='100%';
+ const n=questions.length;
+ const max=20*n+Array.from({length:n},(_,i)=>{const streak=i+1;return streak>=10?20:streak>=7?15:streak>=5?10:streak>=3?5:0;}).reduce((a,b)=>a+b,0),pct=score/max;
+ $('finalscore').textContent=String(score);
+ $('results').querySelector('.end > p').textContent=`Your final score · ${n} questions`;
+ $('trophy').textContent=pct===1?'🏆':pct>=.7?'🥇':pct>=.4?'🥈':'🧪';
+ $('endtitle').textContent=pct===1?'Perfect score!':pct>=.7?'Fantastic work!':pct>=.4?'Nice effort!':'Keep practising!';
+ $('endmessage').textContent=pct===1?'A flawless run — you’ve mastered these names and formulae.':pct>=.7?'You’re getting really good at matching chemical names and formulae.':pct>=.4?'Good effort. Review the answers below and have another go.':'Every attempt helps. Check the corrections below, then challenge yourself again!';
+ $('reviewlist').innerHTML='';
+ history.forEach((h,i)=>{
+  const div=document.createElement('div');div.className='reviewrow';
+  const answerText=h.timedOut?'Time ran out':h.correct?'✓ Correct':`✗ Your answer: ${subscript(h.chosen)}`;
+  const markBreakdown=h.correct?`Marks: ${h.marks} (${h.baseMarks} speed + ${h.streakBonus} streak bonus)`:'Marks: 0';
+  div.innerHTML=`<b>${i+1}. ${h.q.item.kind}:</b> ${h.q.item.name} → ${subscript(h.q.item.formula)}<br><span style="color:${h.correct?'#278357':'#bd535b'}">${answerText}</span><br><span style="color:#60758b">${markBreakdown}${h.correct?' · Answered with '+h.timeLeft.toFixed(1)+' s left':''}</span>`;
+  $('reviewlist').appendChild(div);
+ });
+}
+$('start').addEventListener('click',startGame);
+function returnToHome(){
+ stopQuestionTimer();
+ $('game').classList.add('hidden');
+ $('results').classList.add('hidden');
+ $('home').classList.remove('hidden');
+}
+$('restart').addEventListener('click',returnToHome);
+$('next').addEventListener('click',nextQuestion);
+$('again').addEventListener('click',returnToHome);
+</script>
+</body>
+</html>

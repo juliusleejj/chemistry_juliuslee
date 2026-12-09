@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formula Frenzy | Ion Rush</title>
+<style>
+:root{--ink:#20344a;--muted:#60758b;--blue:#4b8ecb;--green:#3caa79;--red:#d85c68;--line:#d6e6f4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 5%,#fff3d9 0,transparent 25%),radial-gradient(circle at 90% 12%,#f7eaff 0,transparent 25%),linear-gradient(135deg,#edf7ff,#f8fbff 55%,#fff5f8)}
+button{font:inherit;cursor:pointer}.app{max-width:1080px;margin:auto;padding:20px 16px 34px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#ffcf68,#ff9eae);display:grid;place-items:center;font-size:26px}.brand h1{font-size:clamp(23px,4vw,32px);margin:0;font-weight:900;letter-spacing:-1px}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.pill{border:1px solid var(--line);background:#ffffffc9;border-radius:999px;padding:9px 13px;font-size:11px;font-weight:900;color:#4779a5}
+.screen{background:#ffffffed;border:1px solid #fff;border-radius:26px;box-shadow:0 18px 48px rgba(47,93,137,.15);padding:clamp(14px,3vw,28px)}
+.intro{text-align:center;padding:2px 8px 16px}.intro h2{font-size:clamp(25px,4vw,36px);margin:5px 0 7px;color:#294b6b;letter-spacing:-1px}.intro p{max-width:720px;margin:auto;color:var(--muted);line-height:1.45;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:850px;margin:0 auto 14px}.stat{background:#f5f9fd;border:1px solid #e4edf6;border-radius:15px;padding:10px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}.stat strong{display:block;font-size:clamp(19px,3vw,25px);margin-top:3px}.timerbar{height:8px;background:#e9eff5;border-radius:99px;overflow:hidden;max-width:850px;margin:0 auto 16px}.timerfill{height:100%;width:100%;background:linear-gradient(90deg,#48b78b,#f2c35d);transition:width 1s linear}
+.legend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}.legend span{border-radius:999px;padding:7px 12px;font-size:11px;font-weight:900}.catkey{background:#e2f0ff;color:#245b91}.ankey{background:#e0f5e8;color:#276b43}
+.instructions{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 12px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;max-width:850px;margin:0 auto}.tile{min-height:68px;border:2px solid transparent;border-radius:13px;padding:7px 4px;font-weight:900;font-size:clamp(17px,2.6vw,23px);display:flex;align-items:center;justify-content:center;text-align:center;transition:.13s;position:relative}.tile.cation{background:linear-gradient(145deg,#eaf5ff,#dceeff);border-color:#c5def5;color:#245b91}.tile.anion{background:linear-gradient(145deg,#eaf9ef,#dcf3e4);border-color:#c6ead2;color:#276b43}.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 15px #5d89aa28}.tile.selected{outline:3px solid #f0b94e;outline-offset:1px;background:#fff4d9;border-color:#e9bd5b;color:#77551c}.tile.new-tile{animation:tileGlow .9s ease-out both}@keyframes tileGlow{0%{box-shadow:0 0 0 0 rgba(255,190,70,0);filter:brightness(1)}18%{box-shadow:0 0 0 5px rgba(255,190,70,.7),0 0 24px 8px rgba(255,205,105,.85);filter:brightness(1.16)}55%{box-shadow:0 0 0 3px rgba(255,190,70,.35),0 0 14px 4px rgba(255,205,105,.45)}100%{box-shadow:0 0 0 0 rgba(255,190,70,0);filter:brightness(1)}}.tile:disabled{cursor:default;opacity:.38}.tile .count{position:absolute;right:5px;top:4px;background:#fff;border-radius:99px;min-width:19px;height:19px;display:grid;place-items:center;font-size:11px;color:#77551c;box-shadow:0 1px 4px #0001}
+.selection{max-width:850px;margin:15px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.selection-chip{padding:8px 12px;border-radius:999px;background:#f5f9fd;border:1px solid var(--line);font-size:12px;font-weight:800}.selection-chip b{font-size:15px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px auto 0}.submit{border:0;border-radius:12px;padding:12px 27px;background:linear-gradient(100deg,#397eaf,#7669c5);color:#fff;font-weight:900;box-shadow:0 6px 15px #648fcb44}.submit:disabled{opacity:.4;cursor:not-allowed}.clear{border:1px solid #c9dced;background:#fff;color:#456e91;border-radius:12px;padding:12px 18px;font-weight:900}
+.feedback{max-width:850px;margin:13px auto 0;padding:12px 15px;border-radius:14px;text-align:center;font-size:13px;line-height:1.45;font-weight:700;display:none}.feedback.good{display:block;background:#e9faf1;border:1px solid #c8efd9;color:#246a49}.formed-formula{font-size:clamp(26px,4.5vw,36px);line-height:1.2;font-weight:900;letter-spacing:.02em;margin-bottom:5px;color:#205f43}.feedback.bad{display:block;background:#fff0f1;border:1px solid #f5d1d4;color:#a33f4a}
+.startwrap{text-align:center;padding:18px 10px 12px}.startwrap p{color:var(--muted);line-height:1.55;max-width:650px;margin:0 auto 16px}.start,.again{border:0;border-radius:14px;padding:14px 28px;background:linear-gradient(100deg,#4b91d0,#826bd1);color:white;font-weight:900;font-size:16px;box-shadow:0 8px 18px #648fcb55}.hidden{display:none!important}.footer{text-align:center;color:#8ba0b2;font-size:11px;margin-top:14px}
+@media(max-width:560px){.app{padding:12px 8px 24px}.screen{padding:13px 8px}.stats{gap:5px}.stat{padding:8px 3px}.stat small{font-size:9px}.grid{gap:5px}.tile{min-height:54px;border-radius:9px;font-size:18px;padding:4px 2px}.tile .count{right:2px;top:2px;min-width:16px;height:16px;font-size:10px}.instructions{font-size:11px}.pill{font-size:9px;padding:8px}.brand p{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div class="brand"><div class="logo">⚗️</div><div><h1>Formula Frenzy</h1><p>Ion rush · 2-minute challenge</p></div></div><div class="pill">🧪 CHEMISTRY ARCADE</div></header>
+ <main class="screen">
+  <section class="intro"><h2>Build as many ionic compounds as you can!</h2><p id="gameIntro">Select the correct number of cation and anion formula tiles to make a neutral compound. The harder the charges are to balance, the more marks you can earn. Consecutive correct answers also build a streak bonus!</p><p id="gameInstruction" class="instructions hidden">Select the required ions. Repeated formulae are intentional — each tile represents one ion.</p></section>
+  <section id="welcome" class="startwrap">
+   <p><b>How to play</b><br>Tap the formula tiles you need. You can select multiple copies of the same ion. For example, select <b>Al³⁺, Al³⁺, SO₄²⁻, SO₄²⁻ and SO₄²⁻</b> to make aluminium sulfate, Al₂(SO₄)₃. The more ions needed to balance the charges, the more base marks you earn. Press <b>Submit</b> to turn in your answer. Selected tiles will be replaced after every submission.</p>
+   <button class="start" id="start">▶ Start the game</button>
+  </section>
+  <section id="game" class="hidden">
+   <div class="stats">
+    <div class="stat"><small>Time left</small><strong id="time">2:00</strong></div>
+    <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+    <div class="stat"><small>Current streak</small><strong id="streak">0</strong></div>
+    <div class="stat"><small>Next streak bonus</small><strong id="nextBonus">+1</strong></div>
+   </div>
+   <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+   <div class="grid" id="ionGrid" aria-label="5 by 5 grid of ions"></div>
+   <div class="selection" id="selectionSummary"><span class="selection-chip">Selected: <b>0</b> ions</span></div>
+   <div class="actions"><button class="submit" id="submit" disabled>✓ Submit</button><button class="clear" id="clear">Clear</button></div>
+   <div class="feedback" id="feedback" aria-live="polite"></div>
+  </section>
+  <section id="finished" class="startwrap hidden">
+   <p style="margin-bottom:6px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#71879b">Final score</p><div id="finalScore" style="font-size:clamp(54px,12vw,88px);line-height:1;font-weight:900;color:#315f91;margin:8px 0 12px">0</div><p id="finalStats"></p><button class="again" id="again">↻ Play again</button>
+  </section>
+ </main>
+ <div class="footer">Formula Frenzy · Ionic formulae · Charge balance challenge</div>
+</div>
+<script>
+const ions=[
+ // Cations
+ {id:'Li',symbol:'Li',charge:1,type:'cation'},
+ {id:'Na',symbol:'Na',charge:1,type:'cation'},
+ {id:'K',symbol:'K',charge:1,type:'cation'},
+ {id:'Ag',symbol:'Ag',charge:1,type:'cation'},
+ {id:'H',symbol:'H',charge:1,type:'cation'},
+ {id:'NH4',symbol:'NH4',charge:1,type:'cation',poly:true},
+ {id:'Mg',symbol:'Mg',charge:2,type:'cation'},
+ {id:'Ca',symbol:'Ca',charge:2,type:'cation'},
+ {id:'Zn',symbol:'Zn',charge:2,type:'cation'},
+ {id:'Fe2',symbol:'Fe',charge:2,type:'cation'},
+ {id:'Cu',symbol:'Cu',charge:2,type:'cation'},
+ {id:'Pb',symbol:'Pb',charge:2,type:'cation'},
+ {id:'Ba',symbol:'Ba',charge:2,type:'cation'},
+ {id:'Fe3',symbol:'Fe',charge:3,type:'cation'},
+ {id:'Al',symbol:'Al',charge:3,type:'cation'},
+ // Anions
+ {id:'F',symbol:'F',charge:1,type:'anion'},
+ {id:'Cl',symbol:'Cl',charge:1,type:'anion'},
+ {id:'Br',symbol:'Br',charge:1,type:'anion'},
+ {id:'I',symbol:'I',charge:1,type:'anion'},
+ {id:'OH',symbol:'OH',charge:1,type:'anion',poly:true},
+ {id:'NO3',symbol:'NO3',charge:1,type:'anion',poly:true},
+ {id:'HCO3',symbol:'HCO3',charge:1,type:'anion',poly:true},
+ {id:'O',symbol:'O',charge:2,type:'anion'},
+ {id:'S',symbol:'S',charge:2,type:'anion'},
+ {id:'CO3',symbol:'CO3',charge:2,type:'anion',poly:true},
+ {id:'SO4',symbol:'SO4',charge:2,type:'anion',poly:true},
+ {id:'PO4',symbol:'PO4',charge:3,type:'anion',poly:true}
+];
+const $=id=>document.getElementById(id);
+let board=[],selected=new Set(),score=0,streak=0,timeLeft=120,timer=null,active=false,submissions=0,glowSlots=new Set();
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function subscript(s){return String(s).replace(/[0-9]+/g,n=>[...n].map(x=>'₀₁₂₃₄₅₆₇₈₉'[+x]).join(''));}
+function getRatio(c,a){const g=gcd(c.charge,a.charge);return {c:a.charge/g,a:c.charge/g};}
+function displayFormula(c,a,nc,na){
+ // Hydrogen ions reacting with hydroxide ions form water, not HOH.
+ if(c.id==='H'&&a.id==='OH')return 'H₂O';
+ const cp=c.poly&&nc>1?`(${c.symbol})${nc}`:c.symbol+(nc>1?nc:'');
+ const ap=a.poly&&na>1?`(${a.symbol})${na}`:a.symbol+(na>1?na:'');
+ return subscript(cp+ap);
+}
+function tileText(ion){return subscript(ion.symbol)+(ion.charge===1?'⁺':ion.charge===2?'²⁺':'³⁺');}
+function tileAnionText(ion){return subscript(ion.symbol)+(ion.charge===1?'⁻':ion.charge===2?'²⁻':'³⁻');}
+function formulaTile(ion){return ion.type==='cation'?tileText(ion):tileAnionText(ion);}
+function hasAtLeastTwoSolutions(cells){
+ const counts={};cells.forEach(x=>counts[x.id]=(counts[x.id]||0)+1);
+ let found=0;
+ for(const c of ions.filter(x=>x.type==='cation')){
+  for(const a of ions.filter(x=>x.type==='anion')){
+   const r=getRatio(c,a);
+   if((counts[c.id]||0)>=r.c&&(counts[a.id]||0)>=r.a){found++;if(found>=2)return true;}
+  }
+ }
+ return false;
+}
+function countSides(cells){
+ const c=cells.filter(x=>x.type==='cation').length;
+ return {c,a:cells.length-c};
+}
+function distinctTypes(cells,type){
+ return new Set(cells.filter(x=>x.type===type).map(x=>x.id));
+}
+function hasChargeCoverage(cells){
+ return ['cation','anion'].every(type=>
+  [1,2,3].every(charge=>cells.some(x=>x.type===type&&x.charge===charge)));
+}
+function makeBoard(excludedIds=new Set()){
+ // Guarantee representation of +1, +2, +3, -1, -2 and -3.
+ // Each selected ion type is duplicated; remaining tiles reinforce duplicates.
+ const cTypes=[1,2,3].map(charge=>
+  shuffle(ions.filter(x=>x.type==='cation'&&x.charge===charge&&!excludedIds.has(x.id)))[0]);
+ const aTypes=[1,2,3].map(charge=>
+  shuffle(ions.filter(x=>x.type==='anion'&&x.charge===charge&&!excludedIds.has(x.id)))[0]);
+ if([...cTypes,...aTypes].some(x=>!x))return makeBoard(new Set());
+ const core=[...cTypes,...aTypes],cells=core.flatMap(ion=>[ion,ion]);
+ while(cells.length<25){
+  const cNow=cells.filter(x=>x.type==='cation').length;
+  const side=cNow<12?'cation':'anion';
+  const pool=core.filter(x=>x.type===side);
+  cells.push(pool[Math.floor(Math.random()*pool.length)]);
+ }
+ const board=shuffle(cells);
+ return hasAtLeastTwoSolutions(board)?board:makeBoard(excludedIds);
+}
+function makeReplacementBoard(currentBoard,slots,usedIds){
+ for(let attempt=0;attempt<5000;attempt++){
+  const candidate=[...currentBoard];let filled=0;
+  const currentC=candidate.filter(x=>x.type==='cation').length;
+  const minTarget=Math.max(10,currentC);
+  const maxTarget=Math.min(15,currentC+slots.length);
+  if(minTarget>maxTarget)continue;
+  const targetC=minTarget+Math.floor(Math.random()*(maxTarget-minTarget+1));
+  for(const slot of shuffle([...slots])){
+   const cCount=candidate.filter(x=>x.type==='cation').length;
+   const slotsLeft=slots.length-filled,needed=targetC-cCount;
+   const side=needed<=0?'anion':needed>=slotsLeft?'cation':
+     (Math.random()<needed/slotsLeft?'cation':'anion');
+   const existing=distinctTypes(candidate,side);
+   const missingCharges=[1,2,3].filter(q=>
+    !candidate.some(x=>x.type===side&&x.charge===q));
+   let pool=ions.filter(x=>x.type===side&&!usedIds.has(x.id)&&
+     (existing.has(x.id)||existing.size<4));
+   // If a charge class is missing, prioritise introducing it before adding
+   // more copies of charge classes already represented.
+   if(missingCharges.length){
+    const neededCharge=missingCharges[0];
+    const chargePool=pool.filter(x=>x.charge===neededCharge);
+    if(chargePool.length)pool=chargePool;
+   }
+   if(!pool.length)break;
+   const weighted=pool.flatMap(x=>Array(existing.has(x.id)?6:1).fill(x));
+   candidate[slot]=weighted[Math.floor(Math.random()*weighted.length)];filled++;
+  }
+  const sides=countSides(candidate);
+  if(filled===slots.length&&sides.c>=10&&sides.c<=15&&sides.a>=10&&sides.a<=15&&
+     distinctTypes(candidate,'cation').size<=4&&distinctTypes(candidate,'anion').size<=4&&
+     hasChargeCoverage(candidate)&&hasAtLeastTwoSolutions(candidate))return candidate;
+ }
+ // If the remaining unselected tiles make local replacement impossible,
+ // rebuild a playable board using ion types not used in the last submission.
+ return makeBoard(usedIds);
+}
+function render(){
+ $('ionGrid').innerHTML='';
+ board.forEach((ion,index)=>{
+  const b=document.createElement('button');b.type='button';b.className='tile '+ion.type;b.textContent=formulaTile(ion);
+  b.setAttribute('aria-label',ion.type+' '+ion.symbol+' ion');
+  if(selected.has(index)){b.classList.add('selected');const badge=document.createElement('span');badge.className='count';badge.textContent='✓';b.appendChild(badge);}
+  if(glowSlots.has(index))b.classList.add('new-tile');
+  b.addEventListener('click',()=>toggle(index));$('ionGrid').appendChild(b);
+ });
+ updateSelection();
+}
+function toggle(index){
+ if(!active)return;
+ if(selected.has(index))selected.delete(index);else selected.add(index);
+ render();$('submit').disabled=selected.size===0;
+}
+function updateSelection(){
+ const chosen=[...selected].map(i=>board[i]);
+ const c=chosen.filter(x=>x.type==='cation'),a=chosen.filter(x=>x.type==='anion');
+ const counts={};chosen.forEach(x=>counts[x.id]=(counts[x.id]||0)+1);
+ const summary=Object.entries(counts).map(([id,n])=>{const ion=ions.find(x=>x.id===id);return `<span class="selection-chip">${formulaTile(ion)} × <b>${n}</b></span>`;});
+ $('selectionSummary').innerHTML=summary.length?summary.join(''):'<span class="selection-chip">Selected: <b>0</b> ions</span>';
+ $('submit').disabled=selected.size===0;
+}
+function updateStats(){
+ $('score').textContent=score;$('streak').textContent=streak;
+ $('nextBonus').textContent='+'+(streak>=1?streak:0);
+ $('time').textContent=Math.floor(timeLeft/60)+':'+String(timeLeft%60).padStart(2,'0');
+ $('timerFill').style.width=(timeLeft/120*100)+'%';
+}
+function feedback(message,good){
+ $('feedback').textContent=message;$('feedback').className='feedback '+(good?'good':'bad');
+}
+function submitAnswer(){
+ if(!active||selected.size===0)return;
+ const chosen=[...selected].map(i=>board[i]);
+ const cations=chosen.filter(x=>x.type==='cation'),anions=chosen.filter(x=>x.type==='anion');
+ let correct=false,formula='';
+ if(cations.length&&anions.length){
+  const c=cations[0],a=anions[0];
+  const onlyPair=cations.every(x=>x.id===c.id)&&anions.every(x=>x.id===a.id);
+  const ratio=getRatio(c,a);
+  correct=onlyPair&&cations.length===ratio.c&&anions.length===ratio.a;
+  if(correct)formula=displayFormula(c,a,ratio.c,ratio.a);
+ }
+ if(correct){
+  streak++;
+  const baseMarks=chosen.length;
+  const streakBonus=Math.max(0,streak-1);
+  const gained=baseMarks+streakBonus;
+  score+=gained;
+  $('feedback').innerHTML=`<div class="formed-formula">${formula}</div><div>Correct! ${baseMarks} base mark${baseMarks===1?'':'s'}${streakBonus?` + ${streakBonus} streak bonus`:''} = +${gained} marks (${streak} in a row).</div>`;$('feedback').className='feedback good';
+ }else{
+  streak=0;
+  feedback('Not quite. Select the correct number of one cation and one anion so that the total charge is zero. Streak reset.',false);
+ }
+ // Every submitted selection is consumed, whether correct or not. Refill the same
+ // positions, but reject any refill that leaves fewer than two valid compounds.
+ const slots=[...selected];
+ const usedIds=new Set(chosen.map(x=>x.id));
+ board=makeReplacementBoard(board,slots,usedIds);
+ glowSlots=new Set(slots);
+ selected.clear();submissions++;updateStats();render();
+ setTimeout(()=>{glowSlots.clear();document.querySelectorAll('.tile.new-tile').forEach(el=>el.classList.remove('new-tile'));},950);
+}
+function tick(){
+ if(!active)return;
+ timeLeft=Math.max(0,timeLeft-1);updateStats();
+ if(timeLeft===0)endGame();
+}
+function startGame(){
+ clearInterval(timer);score=0;streak=0;timeLeft=120;submissions=0;selected.clear();active=true;
+ board=makeBoard();$('welcome').classList.add('hidden');$('finished').classList.add('hidden');$('game').classList.remove('hidden');$('gameIntro').classList.add('hidden');$('gameInstruction').classList.remove('hidden');
+ $('feedback').className='feedback';$('feedback').textContent='';
+ updateStats();render();requestAnimationFrame(()=>{$('timerFill').style.width=(timeLeft/120*100)+'%';});timer=setInterval(tick,1000);
+}
+function endGame(){
+ active=false;clearInterval(timer);$('game').classList.add('hidden');$('finished').classList.remove('hidden');
+ $('finalScore').textContent=score;$('finalStats').innerHTML=`2-minute challenge completed · <b>${submissions}</b> submissions.`;
+}
+$('start').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
+$('submit').addEventListener('click',submitAnswer);
+$('clear').addEventListener('click',()=>{selected.clear();render();$('feedback').className='feedback';});
+render();
+</script>
+</body>
+</html>
