@@ -22,7 +22,7 @@ button{font:inherit;cursor:pointer}.app{max-width:1080px;margin:auto;padding:20p
 </head>
 <body>
 <div class="app">
- <header class="top"><div class="brand"><div class="logo">⚗️</div><div><h1>Formula Frenzy</h1><p>Ion rush · 2-minute challenge</p></div></div><div class="pill">🧪 CHEMISTRY ARCADE</div></header>
+ <header class="top"><div class="brand"><div class="logo">⚗️</div><div><h1>Formula Frenzy</h1><p>Ion rush · 90-second challenge</p></div></div><div class="pill">🧪 CHEMISTRY ARCADE</div></header>
  <main class="screen">
   <section class="intro"><h2>Build as many ionic compounds as you can!</h2><p id="gameIntro">Select the correct number of cation and anion formula tiles to make a neutral compound. The harder the charges are to balance, the more marks you can earn. Consecutive correct answers also build a streak bonus!</p><p id="gameInstruction" class="instructions hidden">Select the required ions. Repeated formulae are intentional — each tile represents one ion.</p></section>
   <section id="welcome" class="startwrap">
@@ -31,10 +31,10 @@ button{font:inherit;cursor:pointer}.app{max-width:1080px;margin:auto;padding:20p
   </section>
   <section id="game" class="hidden">
    <div class="stats">
-    <div class="stat"><small>Time left</small><strong id="time">2:00</strong></div>
+    <div class="stat"><small>Time left</small><strong id="time">1:30</strong></div>
     <div class="stat"><small>Score</small><strong id="score">0</strong></div>
     <div class="stat"><small>Current streak</small><strong id="streak">0</strong></div>
-    <div class="stat"><small>Next streak bonus</small><strong id="nextBonus">+1</strong></div>
+    <div class="stat"><small>Next streak multiplier</small><strong id="nextBonus">+1</strong></div>
    </div>
    <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
    <div class="grid" id="ionGrid" aria-label="5 by 5 grid of ions"></div>
@@ -81,7 +81,7 @@ const ions=[
  {id:'PO4',symbol:'PO4',charge:3,type:'anion',poly:true}
 ];
 const $=id=>document.getElementById(id);
-let board=[],selected=new Set(),score=0,streak=0,timeLeft=120,timer=null,active=false,submissions=0,glowSlots=new Set();
+let board=[],selected=new Set(),score=0,streak=0,timeLeft=90,timer=null,active=false,submissions=0,glowSlots=new Set();
 function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
 function gcd(a,b){return b?gcd(b,a%b):a;}
 function subscript(s){return String(s).replace(/[0-9]+/g,n=>[...n].map(x=>'₀₁₂₃₄₅₆₇₈₉'[+x]).join(''));}
@@ -200,9 +200,11 @@ function updateSelection(){
 }
 function updateStats(){
  $('score').textContent=score;$('streak').textContent=streak;
- $('nextBonus').textContent='+'+(streak>=1?streak:0);
+ const nextStreak=streak+1;
+  const nextMultiplier=nextStreak<2?1:Math.floor(nextStreak/10)+2;
+  $('nextBonus').textContent='×'+nextMultiplier;
  $('time').textContent=Math.floor(timeLeft/60)+':'+String(timeLeft%60).padStart(2,'0');
- $('timerFill').style.width=(timeLeft/120*100)+'%';
+ $('timerFill').style.width=(timeLeft/90*100)+'%';
 }
 function feedback(message,good){
  $('feedback').textContent=message;$('feedback').className='feedback '+(good?'good':'bad');
@@ -222,10 +224,10 @@ function submitAnswer(){
  if(correct){
   streak++;
   const baseMarks=chosen.length;
-  const streakBonus=Math.max(0,streak-1);
-  const gained=baseMarks+streakBonus;
+  const multiplier=streak<2?1:Math.floor(streak/10)+2;
+  const gained=baseMarks*multiplier;
   score+=gained;
-  $('feedback').innerHTML=`<div class="formed-formula">${formula}</div><div>Correct! ${baseMarks} base mark${baseMarks===1?'':'s'}${streakBonus?` + ${streakBonus} streak bonus`:''} = +${gained} marks (${streak} in a row).</div>`;$('feedback').className='feedback good';
+  $('feedback').innerHTML=`<div class="formed-formula">${formula}</div><div>Correct! ${baseMarks} base mark${baseMarks===1?'':'s'} × ${multiplier} multiplier = +${gained} marks (${streak} in a row).</div>`;$('feedback').className='feedback good';
  }else{
   streak=0;
   feedback('Not quite. Select the correct number of one cation and one anion so that the total charge is zero. Streak reset.',false);
@@ -245,14 +247,14 @@ function tick(){
  if(timeLeft===0)endGame();
 }
 function startGame(){
- clearInterval(timer);score=0;streak=0;timeLeft=120;submissions=0;selected.clear();active=true;
+ clearInterval(timer);score=0;streak=0;timeLeft=90;submissions=0;selected.clear();active=true;
  board=makeBoard();$('welcome').classList.add('hidden');$('finished').classList.add('hidden');$('game').classList.remove('hidden');$('gameIntro').classList.add('hidden');$('gameInstruction').classList.remove('hidden');
  $('feedback').className='feedback';$('feedback').textContent='';
- updateStats();render();requestAnimationFrame(()=>{$('timerFill').style.width=(timeLeft/120*100)+'%';});timer=setInterval(tick,1000);
+ updateStats();render();requestAnimationFrame(()=>{$('timerFill').style.width=(timeLeft/90*100)+'%';});timer=setInterval(tick,1000);
 }
 function endGame(){
  active=false;clearInterval(timer);$('game').classList.add('hidden');$('finished').classList.remove('hidden');
- $('finalScore').textContent=score;$('finalStats').innerHTML=`2-minute challenge completed · <b>${submissions}</b> submissions.`;
+ $('finalScore').textContent=score;$('finalStats').innerHTML=`90-second challenge completed · <b>${submissions}</b> submissions.`;
 }
 $('start').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
 $('submit').addEventListener('click',submitAnswer);
